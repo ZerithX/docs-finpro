@@ -2,12 +2,10 @@
 
 | Field | Isi |
 |---|---|
-| Status | Diusulkan |
+| Status | Diterima (2026-12-02, konfirmasi owner; lingkup domain dibebaskan dosen) |
 | Tanggal | 2026-11-13 |
 | Owner | Radya |
 | Milestone | M1 |
-
-> Draf disiapkan dengan bantuan Claude dari dokumen tim. Menunggu jawaban dosen (pertanyaan nomor 5 di proposal).
 
 ## Konteks
 - Layanan TI kampus pada kenyataannya punya jam kerja dan hari libur. Menghitung tenggat berdasarkan jam kerja butuh kalender kerja, hari libur nasional/kampus, dan aturan jeda.
