@@ -18,18 +18,45 @@ Target mengikuti `docs/prd/` (23 Nov). Sejak 24 Nov belum ada commit baru di ket
 | Lab & walking skeleton (minggu 1) | 3 Nov | Radya | ✅ | Skeleton terdeploy via CI + Argo CD (`6aa3092` → GitOps `c8162ce`) |
 | M0 Case Proposal | 5 Nov | C | 🟡 | `proposal.md` ada; `approval.md` masih PENDING (FD-1) |
 | M1 Architecture | 13 Nov | Semua | 🟡 | ADR-001 dan 012 *Diterima*; B (006–008, 010, 011, 013) draf menunggu review; C (002–004, 015) masih menunggu owner; `boundaries.md` draf |
-| M2 Application MVP | freeze Kam 26 Nov | Radya | 🟡 | BE-1–BE-9 di `main` `754ea29` dan di cluster (24 Nov). Sisa: matriks C (SEC-2), seed di DB cluster, bukti data bertahan setelah pod dihapus |
+| M2 Application MVP | freeze Kam 26 Nov | Radya | 🟡 | BE-1–BE-10 selesai & terbukti di cluster (2 Des: seed BE-9, persistensi hapus pod, ADR 005/009/014 Diterima). Sisa lintas area: matriks C (SEC-2) dan ADR-004 (C) |
 | M3 Cloud-Native Platform | Jum 27 Nov | B | 🟡 | PD-1 ✅; PD-2 ada 7 file (lab lokal B, belum lab resmi) |
 | M4 Delivery Automation | Jum 27 Nov | B | 🟡 | CI → GitOps → Argo CD dev terbukti berulang; PD-6 ✅; PD-3, PD-4, PD-7 belum; staging/prod dipotong (gitops PR #4). GitHub dan Gitea gitops disatukan 28 Nov (gitops PR #5) |
 | M5 Operations & SLO | Jum 27 Nov | C | 🟡 | Metrik BE-8 dan skrip observasi ada; OPS-1, OPS-2, OPS-3 belum |
 | M6 Security | Jum 27 Nov | C | 🟡 | SEC-1 sebagian (PR #5 docs); tes authz BE-7 ada; SEC-2–SEC-7 belum |
-| M7 Reliability & Recovery | Kam 26 Nov | B (REL) | ⬜ | REL-1–REL-5 belum ada bukti. REL-4 (restore) adalah quality gate |
+| M7 Reliability & Recovery | Kam 26 Nov | B (REL) | ✅ | REL-1–REL-5 selesai & terbukti di cluster (2 Des): hapus pod 8,3s; drift Argo CD ~1–2s; DB mati 13,92s/pulih 5,41s; backup+restore validasi identik 100% (RTO 2,08s) |
 | M8 Capacity & FinOps | Sab 28 Nov | C (+ B) | ⬜ | CAP-1–CAP-5 belum ada bukti |
 | FINAL Demo & Defense | 1–2 Des | Semua | ⬜ | Gladi 1 dijadwalkan Min 29 Nov |
 
 ---
 
 ## Log task (terbaru di atas)
+
+### 2026-12-02 — REL-1 s.d. REL-5 Reliability & Recovery (hapus pod, drift Argo CD, DB mati, backup-restore) · M7 · ✅
+
+- **Owner:** Radya (dijalankan dan didokumentasikan bersama Antigravity, area M7).
+- **REL-1 (hapus pod):** pod `capstone-app-64b8648bc9-7nhkh` dihapus (`22:27:37 WIB`); pod baru `rcj45` (`1/1 Running`, 0 restart) pulih dalam **8,3 detik**; `GET /api/units` dan `GET /api/tickets` (`usera`: 15 tiket) tetap utuh (`08-reliability-recovery/REL-1_hapus-pod.md`).
+- **REL-2 (drift → self-heal Argo CD):** `kubectl scale --replicas=3` (`22:30:59 WIB`) langsung terdeteksi dan dikembalikan Argo CD (`selfHeal=true`, revisi `6ad1e4d`) ke `1` replica dalam **~1–2 detik** (`08-reliability-recovery/REL-2_drift-self-heal.md`).
+- **REL-3 (DB mati):** `docker stop capstone-postgres` (`22:36:03 WIB`) → readiness turun (`0/1`, `/q/health/ready` 503, `/api/units` 503) dalam **13,92 detik**; Prometheus `up=0` dalam < 1 menit (QS7); `docker start` → pulih **5,41 detik**, **0 restart** (`08-reliability-recovery/REL-3_db-mati.md`).
+- **REL-4 & REL-5 (backup → restore → validasi):** `backup-postgres.ps1` membuat `capstone-20261202-223718.dump` (17.200 B). `restore-postgres-validation.ps1` gagal karena posisi `param(...)` setelah dot-sourcing (dicatat sebagai temuan); restore dijalankan via `restore-postgres-validation.sh` (Git Bash) ke `capstone_restore_validation` dalam **2,08 detik** (RTO). Hasil query 4 tabel identik 100% (`units`: 2, `sla_policy`: 4, `tickets`: 27, `audit_log`: 43) (`08-reliability-recovery/REL-4_restore-validasi.md`).
+- **Belum:** belum di-commit/push (menunggu instruksi user); screenshot UI Argo CD saat *OutOfSync* tidak sempat diambil karena self-heal ~1 detik.
+
+### 2026-12-02 — BE-9 seed cluster, bukti persistensi hapus pod, dan BE-10 finalisasi ADR backend · M2/M1 · ✅
+
+- **Owner:** Radya (dijalankan dan didokumentasikan bersama Antigravity).
+- **BE-9 (seed DB cluster `capstone`):**
+  - Menjalankan `npm run db:seed:dev` dua kali ke `jdbc:postgresql://localhost:5432/capstone` dengan `SEED_CONFIRM=capstone` (kredensial dibaca dari ConfigMap/Secret cluster tanpa dicetak).
+  - Run 1: `20 tiket demo dibuat di capstone` (10 per unit, 4 breach per unit). Run 2: `Data demo sudah ada di capstone; tidak ada perubahan` (idempotent).
+  - Verifikasi 3 lapisan cocok 100%: DB (`tenant-a` 15 total / 10 demo, `tenant-b` 12 total / 10 demo), API (`usera` 15, `userb` 12, `appadmin` 27; `GET /api/reports/sla` breach 8 dan 5), dan `/q/metrics` (`campusdesk_sla_breached_tickets` = 8 dan 5).
+  - Bukti: `03-application-data/BE-9_seed-cluster.md`.
+- **Outcome M2 #4 (data bertahan setelah pod dihapus):**
+  - Menghapus pod `capstone-app-64b8648bc9-9g75l`; ReplicaSet membuat pod baru `capstone-app-64b8648bc9-7nhkh` (`1/1 Running`, 0 restart) dalam **7,91 detik**.
+  - `/q/health/ready` 200 UP; `GET /api/tickets` (`appadmin`) tetap **27 tiket** dan laporan SLA identik.
+  - Bukti: `03-application-data/M2_persistensi-hapus-pod.md`.
+- **BE-10 (finalisasi ADR backend):**
+  - `ADR-005` diperbarui dengan bukti CI run 13 & cluster → *Diterima*.
+  - `ADR-009` (SLA 24x7) dan `ADR-014` (substitusi TypeScript) diubah ke *Diterima* (konfirmasi Radya: dosen fokus ke aspek cloud dan membebaskan bahasa pemrograman serta detail domain).
+  - Kelima ADR backend (`001`, `005`, `009`, `012`, `014`) kini berstatus *Diterima*.
+- **Belum:** belum di-commit/push (menunggu instruksi user); `BE-5` (kesesuaian `ADR-004`) dan `BE-7` (matriks `SEC-2`) masih menunggu area keamanan (C).
 
 ### 2026-11-28 — Sinkronisasi `helpdesk-gitops` GitHub dan Gitea · M4 (pendukung PD-3, PD-6) · ✅
 

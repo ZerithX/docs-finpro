@@ -2,7 +2,7 @@
 
 | Field | Isi |
 |---|---|
-| Status | Draf (menunggu review) |
+| Status | Diterima (2026-12-03, konfirmasi tim; lab berjalan dengan patch T2, T8–T10) |
 | Tanggal | 2026-11-24 |
 | Owner | B |
 | Milestone | M1 |

@@ -2,7 +2,7 @@
 
 | Field | Isi |
 |---|---|
-| Status | Draf (menunggu review) |
+| Status | Diterima (2026-12-03, konfirmasi tim; backup/restore terbukti di REL-4) |
 | Tanggal | 2026-11-24 |
 | Owner | B |
 | Milestone | M1 |

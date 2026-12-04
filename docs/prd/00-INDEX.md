@@ -31,8 +31,8 @@ Legenda: ✅ selesai dengan bukti · 🟡 sebagian / menunggu review · ⬜ belu
 | BE-6 | Laporan SLA | Radya | ✅ | app PR #10; `07-observability-slo/BE-8_BE-6_metrik-laporan-cluster.md` |
 | BE-7 | Tes negatif authz | Radya | 🟡 | app PR #9 (14 tes matriks); pemeriksaan matriks oleh C (SEC-2) belum |
 | BE-8 | Metrik bisnis | Radya | ✅ | app PR #10; file sama dengan BE-6 |
-| BE-9 | Seed data demo | Radya | 🟡 | `npm run db:seed:dev` terbukti lokal; seed di DB cluster belum |
-| BE-10 | ADR backend | Radya | 🟡 | ADR-001, 012 Diterima; 005 Diusulkan; 009, 014 menunggu dosen |
+| BE-9 | Seed data demo | Radya | ✅ | `03-application-data/BE-9_seed-cluster.md` (20 tiket `[demo]` di DB cluster `capstone`, idempotent); persistensi hapus pod: `03-application-data/M2_persistensi-hapus-pod.md` |
+| BE-10 | ADR backend | Radya | ✅ | ADR-001, 005, 009, 012, 014 semuanya *Diterima* (2 Des) |
 | PD-1 | ConfigMap OIDC | Radya (ganti B) | ✅ | gitops Gitea PR #2 `da85b12` |
 | PD-2 | Bukti M3 | B | 🟡 | `04-platform-kubernetes/PD-2_*.md` (7 file, 24 Nov); file menyebut lab lokal B, belum lab resmi |
 | PD-3 | Traceability + QS6 | B | ⬜ | `05-ci-cd-gitops/` hanya README + 2 screenshot 1 Nov. Data pendukung: sinkronisasi gitops 28 Nov di `PROGRESS.md` |
@@ -47,11 +47,11 @@ Legenda: ✅ selesai dengan bukti · 🟡 sebagian / menunggu review · ⬜ belu
 | SEC-5 | Ancaman/kontrol B1–B7 | C | ⬜ | `02-architecture/boundaries.md` masih draf |
 | SEC-6 | ADR keamanan | C | ⬜ | ADR 002, 003, 004, 015 masih Draf (menunggu owner) |
 | SEC-7 | User DB non-superuser | C + Radya | ⬜ | *sebaiknya* |
-| REL-1 | Hapus pod | B | ⬜ | ada `04-platform-kubernetes/PD-2_recovery.md` (lab lokal), belum sebagai bukti REL-1 |
-| REL-2 | Drift → self-heal | B | ⬜ | |
-| REL-3 | Database mati | B (+ C) | ⬜ | bug `pool.on('error')` sudah diperbaiki di BE-6 (PR #10) |
-| REL-4 | Backup → restore → validasi | B + Radya | ⬜ | **quality gate**: wajib ada sebelum defense |
-| REL-5 | Restore dengan data tiket | B | ⬜ | *sebaiknya* |
+| REL-1 | Hapus pod | B | ✅ | `08-reliability-recovery/REL-1_hapus-pod.md` (pulih 8,3 detik; data utuh) |
+| REL-2 | Drift → self-heal | B | ✅ | `08-reliability-recovery/REL-2_drift-self-heal.md` (scale 3→1 oleh Argo CD ~1–2 detik) |
+| REL-3 | Database mati | B (+ C) | ✅ | `08-reliability-recovery/REL-3_db-mati.md` (readiness turun 13,92s, Prometheus `up=0`, pulih 5,41s, 0 restart) |
+| REL-4 | Backup → restore → validasi | B + Radya | ✅ | `08-reliability-recovery/REL-4_restore-validasi.md` (RTO 2,08s, 4 tabel identik 100%; temuan skrip `.ps1` dicatat) |
+| REL-5 | Restore dengan data tiket | B | ✅ | Tercakup di `08-reliability-recovery/REL-4_restore-validasi.md` (27 tiket & 43 audit_log tervalidasi) |
 | OPS-1 | Dokumen SLI/SLO | C | ⬜ | data pendukung: `07-observability-slo/observations/observe-20261124-130215.txt` |
 | OPS-2 | Runbook | C | ⬜ | |
 | OPS-3 | Panel tiket per unit | C | ⬜ | metrik BE-8 sudah tersedia |

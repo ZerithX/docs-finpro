@@ -2,7 +2,7 @@
 
 | Field | Isi |
 |---|---|
-| Status | Diusulkan (perlu disebut di proposal M0 dan dikonfirmasi dosen) |
+| Status | Diterima (2026-12-02, konfirmasi owner; bahasa pemrograman dibebaskan dosen) |
 | Tanggal | 2026-11-10 |
 | Owner | Radya |
 | Milestone | M1 (keputusan), M2 (dampak) |
@@ -37,7 +37,8 @@ CI tetap memakai urutan dosen: verify → build image → Trivy → push → upd
 ## Konsekuensi
 - **Positif:** kode bisa dijelaskan pemiliknya; tes lebih cepat (sekitar 2,5 detik lokal untuk 7 tes); kontrak platform tidak berubah, sehingga bukti M3/M4 yang sudah ada tetap relevan.
 - **Negatif / risiko sisa:** menyimpang dari jalur referensi kursus (Quarkus), sehingga evidence kurang bisa dibandingkan langsung dengan tim lain; perlu konfirmasi dosen; satu hari kerja dipakai untuk migrasi menjelang freeze 17 Nov.
-- **Perlu dipantau/dibuktikan:**
-  - ukuran image (294 MB lokal) dan hasil Trivy image Node, untuk M6 dan M8;
-  - migrasi saat startup dengan replica > 1 (advisory lock) di B3;
-  - tabel `flyway_schema_history` yang tersisa di DB `capstone` lama (tidak dipakai lagi; DB itu diganti `campusdesk_dev` di B2).
+- **Bukti implementasi (10 Nov – 2 Des):** seluruh capability wajib (REST API + Swagger, migrasi Drizzle `0000`–`0002`, OIDC `jose` dengan Keycloak, `/q/health/*`, `/q/metrics`, 166 tes Vitest di CI run 13, Trivy scan di CI, deploy otomatis via GitOps/Argo CD) sudah berjalan dan terbukti di cluster (`754ea29d6a46`).
+- **Perlu dipantau/dibuktikan (area platform/security):**
+  - hasil Trivy image Node untuk analisis `SEC-3` (run 11 mencatat 0 CRITICAL, 6 HIGH pada dependensi Node);
+  - migrasi saat startup dengan replica > 1 (advisory lock) pada pengujian scale;
+  - tabel `flyway_schema_history` yang tersisa di DB `capstone` lama tidak mengganggu migrasi Drizzle.

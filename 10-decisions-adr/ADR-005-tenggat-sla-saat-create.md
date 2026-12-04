@@ -2,12 +2,10 @@
 
 | Field | Isi |
 |---|---|
-| Status | Diusulkan |
+| Status | Diterima (2026-12-02, konfirmasi owner; terbukti di CI & cluster) |
 | Tanggal | 2026-11-13 |
 | Owner | Radya |
 | Milestone | M1 (keputusan), M2 (implementasi R4) |
-
-> Draf disiapkan dengan bantuan Claude dari dokumen tim. Implementasi: BE-4 (tenggat) dan BE-6 (breach, 24 Nov).
 
 ## Konteks
 - SLA berdasarkan prioritas (KRITIS/TINGGI/SEDANG/RENDAH). Tabel `sla_policy` sudah ada (`drizzle/0001_sla_policy.sql`, branch `feat/sla-policy`), dengan nilai usulan 30/240, 60/480, 240/1440, 480/4320 menit (respon/selesai).
@@ -25,5 +23,5 @@ Saat tiket dibuat, aplikasi membaca kebijakan untuk prioritas tiket lalu **menyi
 ## Konsekuensi
 - **Positif:** riwayat SLA stabil dan bisa diaudit; tidak ada job latar sehingga aman di banyak replica; breach bisa dites deterministik dengan jam tetap (fixed clock).
 - **Negatif / risiko sisa:** perubahan kebijakan hanya berlaku untuk tiket baru (harus dijelaskan ke Kepala Unit TI); dua kolom tambahan per tiket; query laporan sedikit lebih kompleks.
-- **Bukti (24 Nov, lokal):** `capstone-app/test/sla-report.test.ts` (jam tetap: menit 30 belum breach, menit 31 breach). Belum di CI/cluster. Breach *penyelesaian* (`resolve_due_at`) belum dilaporkan.
-- **Perlu dibuktikan:** tes "tiket melewati `response_due_at` tanpa assign → breach" dengan jam tetap (acceptance M2, QS2); tiket yang dibuat sebelum dan sesudah perubahan kebijakan punya tenggat berbeda.
+- **Bukti (24 Nov – 2 Des, CI & cluster):** `capstone-app/test/sla-report.test.ts` lulus di CI run 13 (`754ea29`, 166/166 tes; jam tetap: menit 30 belum breach, menit 31 breach); terbukti di cluster pada `07-observability-slo/BE-8_BE-6_metrik-laporan-cluster.md` dan `03-application-data/BE-9_seed-cluster.md` (angka breach di laporan SLA dan `/q/metrics` cocok 100%: `tenant-a` 8, `tenant-b` 5).
+- **Limitasi:** breach *penyelesaian* (`resolve_due_at`) tidak dilaporkan sesuai pemotongan scope PRD 01 §3.3; skenario perubahan kebijakan di tengah jalan belum diuji terpisah karena `PUT /api/sla-policies` dipotong.
