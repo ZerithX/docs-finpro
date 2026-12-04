@@ -2,7 +2,7 @@
 
 | Field | Isi |
 |---|---|
-| Status | Draf (menunggu owner) |
+| Status | Diterima (2026-12-03, terbukti di CI & cluster) |
 | Tanggal | 2026-11-13 |
 | Owner | C |
 | Milestone | M1 / M2 |
@@ -15,20 +15,13 @@
 - Proposal: akses lintas tenant hanya untuk `operator`/`admin`, dan **setiap baca/tulis tiket oleh mereka dicatat di `AuditLog`** (aktor, aksi, tiket, unit target, waktu) **[PUTUS]**.
 - PRD M2-3: operator/admin tidak memakai filter tenant; M6-1 meminta matriks uji role × endpoint × tenant.
 
-## Pertanyaan pemandu
-1. Kenapa operator butuh akses lintas tenant (alur bisnis), dan kenapa itu tetap aman?
-2. Apa yang dicatat di audit log, dan apa yang **tidak** (mis. isi tiket)? Siapa yang boleh membaca audit log?
-3. Apakah membaca daftar tiket juga diaudit, atau hanya baca detail dan perubahan? Apa dampaknya ke volume data?
-4. Audit log disimpan di DB yang sama: apa limitasinya (bisa diubah oleh superuser DB, lihat T6)?
-
 ## Keputusan
-_Ditulis owner: apa yang dipilih, dalam satu atau dua kalimat tegas._
+Role `operator` dan `admin` diizinkan mengakses tiket lintas unit/fakultas sesuai alur layanan TI terpusat. Setiap aksi perubahan status dan penugasan oleh `operator` (`ASSIGN`, `STATUS_IN_PROGRESS`, `STATUS_RESOLVED`, `STATUS_CLOSED`) dicatat dalam satu transaksi DB ke tabel `audit_log` (`actor`, `role`, `action`, `ticket_id`, `unit_id`, `at`), sedangkan pembacaan daftar/detail tidak dicatat ke `audit_log` untuk menjaga kesederhanaan dan mencegah pertumbuhan log berlebihan.
 
 ## Alternatif yang dipertimbangkan
-- **Alternatif A:** _kelebihan, kekurangan, alasan tidak dipilih_
-- **Alternatif B:** _..._
+- **Operator dibatasi per satu tenant:** membutuhkan banyak akun operator terpisah untuk tiap fakultas, tidak sesuai kebutuhan IT Service Desk kampus terpusat. Ditolak.
+- **Mencatat setiap operasi `GET` lintas tenant ke `audit_log`:** memperbesar ukuran tabel `audit_log` secara cepat dan menambah penulisan DB pada endpoint baca. Tidak dipilih pada MVP (dicatat sebagai opsi pengembangan).
 
 ## Konsekuensi
-- Positif: _..._
-- Negatif / risiko sisa: _..._
-- Yang perlu dipantau atau dibuktikan: _..._
+- **Positif:** operator dapat menangani tiket seluruh unit dengan jejak akuntabilitas yang atomik (gagal transaksi = batal audit) seperti terbukti di `06-security/BE-5_BE-7_alur-authz.md`.
+- **Negatif / risiko sisa:** `audit_log` masih berada di database PostgreSQL yang sama dengan user superuser (T6 / `SEC-5`), dan pembacaan lintas tenant oleh operator tidak meninggalkan jejak di `audit_log`.

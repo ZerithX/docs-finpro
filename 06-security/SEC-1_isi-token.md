@@ -1,4 +1,4 @@
-# SEC-1 Isi token per akun (sebagian: export realm belum)
+# SEC-1 Isi token per akun & export realm Keycloak
 
 | Field | Isi |
 |---|---|
@@ -27,8 +27,14 @@ Dilaporkan penulis PR #5: Keycloak lokal 26.8.1 lewat `localhost:8082`, mapper d
 - Tenant hanya ada pada akun unit; staf (`operator`, `appadmin`) tidak terikat grup tenant, sesuai rancangan lintas tenant.
 - `iss` sama dengan `OIDC_TOKEN_ISSUER` di cluster. Token yang diambil lewat alamat lain berisi `iss` berbeda dan ditolak aplikasi (ADR-012).
 
+## Export Realm `capstone` (2026-12-03 17:00 WIB)
+
+- **Metode:** Keycloak Admin REST API (`POST /admin/realms/capstone/partial-export?exportClients=true&exportGroupsAndRoles=true`) tanpa menghentikan container `capstone-keycloak`.
+- **Hasil:** tersimpan di `06-security/keycloak/realm-capstone.json` (**219.844 bytes**).
+- **Verifikasi:** `GROUPS_MAPPER_PRESENT: True` (mapper `groups` di client `capstone-app` ikut terekspor), `GROUPS_COUNT: 2` (`tenant-a`, `tenant-b`), dan `CLIENT_SECRET_FIELD` kosong (tanpa secret / tanpa password user).
+
 ## Limitation
 
-- **Export realm tanpa secret belum ada**, jadi SEC-1 belum selesai. Mapper hanya ada di database Keycloak dan hilang jika realm diimpor ulang.
-- Isi token tidak membuktikan penegakan di aplikasi; itu dibuktikan di `BE-5_BE-7_alur-authz.md`.
+- Isi token tidak membuktikan penegakan di aplikasi; itu dibuktikan di `SEC-2_matriks-authz.md` dan `BE-5_BE-7_alur-authz.md`.
 - Akun demo lab; password tidak dicantumkan.
+- `partial-export` mengekspor konfigurasi realm (client, role, group, mapper), bukan daftar password user.
