@@ -1,11 +1,11 @@
 {
   "uid": "campusdesk-service-health",
   "title": "CampusDesk — Service Health",
-  "description": "Kesehatan layanan CampusDesk untuk Kepala Unit TI. Panel SLA bisnis ditambahkan setelah metrik tiket (R7) tersedia.",
+  "description": "Kesehatan layanan CampusDesk untuk Kepala Unit TI (metrik teknis + metrik bisnis tiket per unit).",
   "tags": ["campusdesk", "m5"],
   "timezone": "browser",
   "schemaVersion": 39,
-  "version": 1,
+  "version": 2,
   "editable": false,
   "refresh": "30s",
   "time": { "from": "now-1h", "to": "now" },
@@ -18,7 +18,7 @@
       "gridPos": { "x": 0, "y": 0, "w": 24, "h": 4 },
       "options": {
         "mode": "markdown",
-        "content": "**Audiens:** Kepala Unit TI kampus. **Pertanyaan:** apakah CampusDesk bisa dipakai unit/fakultas saat ini, dan apakah memenuhi target layanan?\n\nTarget (SLO usulan, lihat `07-observability-slo/`): **non-5xx ≥ 99%** · **p95 latensi API ≤ 500 ms**. Lalu lintas `/q/...` (health, metrics) tidak dihitung. Panel **SLA tiket per unit** menyusul setelah metrik bisnis (R7)."
+        "content": "**Audiens:** Kepala Unit TI kampus. **Pertanyaan:** apakah CampusDesk bisa dipakai unit/fakultas saat ini, dan apakah memenuhi target layanan?\n\nTarget (SLO, lihat `07-observability-slo/OPS-1_sli-slo.md`): **non-5xx ≥ 99%** · **p95 latensi API ≤ 500 ms** · **SLA respons tiket ≥ 95%**. Lalu lintas `/q/...` (health, metrics) tidak dihitung. Panel bisnis di baris bawah menampilkan tiket dibuat dan tiket breach SLA per unit."
       }
     },
     {
@@ -174,6 +174,47 @@
       "targets": [{ "refId": "A", "expr": "1000 * nodejs_eventloop_lag_p99_seconds{job=\"capstone-app\"}", "legendFormat": "p99" }],
       "fieldConfig": { "defaults": { "unit": "ms" }, "overrides": [] },
       "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "single" } }
+    },
+    {
+      "id": 11,
+      "type": "stat",
+      "title": "Tiket breach SLA per unit",
+      "description": "Jumlah tiket yang respons pertamanya melewati tenggat SLA per unit (gauge BE-8).",
+      "gridPos": { "x": 0, "y": 23, "w": 12, "h": 7 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "campusdesk_sla_breached_tickets{job=\"capstone-app\"}",
+          "legendFormat": "{{tenant}}",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "orange", "value": 1 }] }
+        },
+        "overrides": []
+      },
+      "options": { "colorMode": "value", "graphMode": "none", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false } }
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "Tiket baru dibuat per unit & prioritas",
+      "description": "Counter kumulatif tiket yang dibuat sejak pod mulai (BE-8).",
+      "gridPos": { "x": 12, "y": 23, "w": 12, "h": 7 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (tenant, priority) (campusdesk_tickets_created_total{job=\"capstone-app\"})",
+          "legendFormat": "{{tenant}} · {{priority}}"
+        }
+      ],
+      "fieldConfig": { "defaults": { "decimals": 0 }, "overrides": [] },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "multi" } }
     }
   ]
 }
