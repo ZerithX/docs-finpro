@@ -2,7 +2,7 @@
 
 | Field | Isi |
 |---|---|
-| Status | Draf (menunggu owner) |
+| Status | Diterima (2026-12-03, terbukti di CI & cluster) |
 | Tanggal | 2026-11-13 |
 | Owner | C |
 | Milestone | M1 |
@@ -16,20 +16,13 @@
 - Risiko di PRD §9: sebuah query lupa filter tenant → mitigasi filter terpusat + tes negatif di CI (QS1: 0 record bocor).
 - Roadmap M8-4 menyebut PostgreSQL Row-Level Security sebagai kapabilitas lanjutan yang bisa dievaluasi.
 
-## Pertanyaan pemandu
-1. Bandingkan tiga model: shared schema + `tenant_id`, schema per tenant, DB per tenant. Apa trade-off isolasi, biaya, dan kerumitan migrasi?
-2. Kenapa model ini cukup untuk CampusDesk (jumlah unit, sensitivitas data)?
-3. Apa satu-satunya kontrol yang mencegah kebocoran data antar tenant di model ini? Bagaimana membuktikannya (QS1)?
-4. Apakah RLS layak sebagai lapisan kedua? Kenapa belum sekarang?
-
 ## Keputusan
-_Ditulis owner: apa yang dipilih, dalam satu atau dua kalimat tegas._
+CampusDesk menggunakan **shared database dan shared schema** dengan kolom `unit_id` (FK ke `units`) sebagai penanda tenant. Semua query pembacaan dan perubahan tiket untuk role `user` wajib melewati satu fungsi repository terpusat (`selectTickets`) yang menerima `TenantScope` dari token JWT, bukan dari input request.
 
 ## Alternatif yang dipertimbangkan
-- **Alternatif A:** _kelebihan, kekurangan, alasan tidak dipilih_
-- **Alternatif B:** _..._
+- **Schema per tenant:** isolasi lebih kuat di level PostgreSQL, tetapi setiap penambahan unit/fakultas membutuhkan eksekusi migrasi Drizzle ke banyak schema sekaligus sehingga memperlambat perubahan skema menjelang defense. Ditolak.
+- **Database per tenant:** isolasi fisik penuh, tetapi boros koneksi pool dan terlalu kompleks untuk lab single-Postgres dengan 2 unit awal (`tenant-a`, `tenant-b`). Ditolak.
 
 ## Konsekuensi
-- Positif: _..._
-- Negatif / risiko sisa: _..._
-- Yang perlu dipantau atau dibuktikan: _..._
+- **Positif:** migrasi skema (`drizzle/0000`–`0002`) cukup berjalan sekali, biaya operasional rendah, dan laporan SLA lintas unit (`appadmin`) mudah diagregasi.
+- **Negatif / risiko sisa:** jika ada query baru yang lupa memakai `TenantScope`, data dapat bocor antar-tenant. Mitigasi: filter terpusat + tes negatif otomatis `BE-7`/`SEC-2` (QS1: 0 record bocor, `06-security/SEC-2_matriks-authz.md`). PostgreSQL Row-Level Security (RLS) dicatat di roadmap sebagai lapisan pengaman kedua.
